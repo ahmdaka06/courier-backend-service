@@ -18,7 +18,13 @@ class CourierFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'code' => strtoupper(fake()->unique()->bothify('CR-###')),
+            'name' => fake()->company(),
+            'phone' => fake()->phoneNumber(),
+            'email' => fake()->unique()->safeEmail(),
+            'level' => fake()->numberBetween(1, 5),
+            'is_active' => true,
+            'address' => fake()->address(),
         ];
     }
 }
