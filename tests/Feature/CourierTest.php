@@ -216,7 +216,7 @@ class CourierTest extends TestCase
             ->assertJsonPath('data.level', 2);
     }
 
-    public function test_can_update_courier(): void
+    public function test_can_update_partial_courier_attributes(): void
     {
         $courier = Courier::factory()->create([
             'code' => 'OLD-001',
@@ -226,17 +226,46 @@ class CourierTest extends TestCase
 
         $response = $this->patchJson("/api/couriers/{$courier->id}", [
             'name' => 'Updated Courier',
-            'level' => 5,
         ]);
 
         $response->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('message', 'Courier updated successfully.')
             ->assertJsonPath('data.name', 'Updated Courier')
+            ->assertJsonPath('data.level', 1);
+
+        $this->assertDatabaseHas('couriers', [
+            'id' => $courier->id,
+            'code' => 'OLD-001',
+            'name' => 'Updated Courier',
+            'level' => 1,
+        ]);
+    }
+
+    public function test_can_update_all_courier_attributes(): void
+    {
+        $courier = Courier::factory()->create([
+            'code' => 'OLD-001',
+            'name' => 'Old Courier',
+            'level' => 1,
+        ]);
+
+        $response = $this->patchJson("/api/couriers/{$courier->id}", [
+            'code' => 'NEW-999',
+            'name' => 'Updated Courier',
+            'level' => 5,
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'Courier updated successfully.')
+            ->assertJsonPath('data.code', 'NEW-999')
+            ->assertJsonPath('data.name', 'Updated Courier')
             ->assertJsonPath('data.level', 5);
 
         $this->assertDatabaseHas('couriers', [
             'id' => $courier->id,
+            'code' => 'NEW-999',
             'name' => 'Updated Courier',
             'level' => 5,
         ]);

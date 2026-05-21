@@ -2,43 +2,77 @@
 
 namespace App\DTOs;
 
-use Illuminate\Http\Request;
+use Illuminate\Foundation\Http\FormRequest;
 
 final readonly class CourierData
 {
     public function __construct(
-        public ?string $code,
-        public ?string $name,
-        public ?string $phone,
-        public ?string $email,
-        public ?int $level,
-        public ?bool $isActive,
-        public ?string $address
+        public ?string $code = null,
+        public ?string $name = null,
+        public ?string $phone = null,
+        public ?string $email = null,
+        public ?int $level = null,
+        public ?bool $isActive = null,
+        public ?string $address = null,
+        private array $providedFields = [],
     ) {}
 
-    public static function fromRequest(Request $request): self
+    public static function fromRequest(FormRequest $request): self
+    {
+        return self::fromArray($request->validated());
+    }
+
+    public static function fromArray(array $data): self
     {
         return new self(
-            code: $request->input('code'),
-            name: $request->input('name'),
-            phone: $request->input('phone'),
-            email: $request->input('email'),
-            level: $request->filled('level') ? (int) $request->input('level') : null,
-            isActive: $request->has('is_active') ? $request->boolean('is_active') : null,
-            address: $request->input('address')
+            code: $data['code'] ?? null,
+            name: $data['name'] ?? null,
+            phone: $data['phone'] ?? null,
+            email: $data['email'] ?? null,
+            level: array_key_exists('level', $data) ? (int) $data['level'] : null,
+            isActive: array_key_exists('is_active', $data) ? (bool) $data['is_active'] : null,
+            address: $data['address'] ?? null,
+            providedFields: array_keys($data),
         );
     }
 
     public function toArray(): array
     {
-        return [
-            'code' => $this->code,
-            'name' => $this->name,
-            'phone' => $this->phone,
-            'email' => $this->email,
-            'level' => $this->level,
-            'is_active' => $this->isActive,
-            'address' => $this->address
-        ];
+        $payload = [];
+
+        if ($this->has('code')) {
+            $payload['code'] = $this->code;
+        }
+
+        if ($this->has('name')) {
+            $payload['name'] = $this->name;
+        }
+
+        if ($this->has('phone')) {
+            $payload['phone'] = $this->phone;
+        }
+
+        if ($this->has('email')) {
+            $payload['email'] = $this->email;
+        }
+
+        if ($this->has('level')) {
+            $payload['level'] = $this->level;
+        }
+
+        if ($this->has('is_active')) {
+            $payload['is_active'] = $this->isActive;
+        }
+
+        if ($this->has('address')) {
+            $payload['address'] = $this->address;
+        }
+
+        return $payload;
+    }
+
+    private function has(string $field): bool
+    {
+        return in_array($field, $this->providedFields, true);
     }
 }
